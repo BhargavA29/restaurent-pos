@@ -367,4 +367,21 @@ dialog[open] {
     overflow-wrap: anywhere;
     print-color-adjust: economy;
   }
+
+  #kot-print-slip {
+    max-block-size: none !important;
+    overflow: visible !important;
+  }
+
+  #kot-print-slip > ul {
+    display: block;
+  }
+
+  #kot-print-slip > ul > li {
+    break-inside: avoid;
+  }
+
+  #kot-print-slip > ul > li + li {
+    margin-block-start: 0.625rem;
+  }
 }

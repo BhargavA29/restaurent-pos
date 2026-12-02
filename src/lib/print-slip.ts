@@ -7,7 +7,7 @@ export function printSlip(id: "bill-print-slip" | "kot-print-slip") {
   frame.id = "receipt-print-frame";
   frame.title = "Receipt print preview";
   frame.setAttribute("aria-hidden", "true");
-  frame.style.cssText = "position:fixed;width:0;height:0;border:0;bottom:0;left:0";
+  frame.style.cssText = "position:fixed;width:58mm;height:210mm;border:0;top:0;left:-10000px";
 
   const printDocument = document.implementation.createHTMLDocument(document.title);
   printDocument.documentElement.className = document.documentElement.className;
@@ -18,12 +18,17 @@ export function printSlip(id: "bill-print-slip" | "kot-print-slip") {
   for (const style of document.querySelectorAll('style, link[rel="stylesheet"]')) {
     printDocument.head.append(style.cloneNode(true));
   }
-  printDocument.body.append(slip.cloneNode(true));
+  const printableSlip = slip.cloneNode(true) as HTMLElement;
+  // KOT is hidden in the POS. Lay it out before waiting for its fonts.
+  printableSlip.classList.remove("hidden");
+  printDocument.body.append(printableSlip);
 
   frame.onload = async () => {
     const printWindow = frame.contentWindow;
     if (!printWindow) return;
+    printWindow.document.body.getBoundingClientRect();
     await printWindow.document.fonts.ready;
+    if (!frame.isConnected) return;
     printWindow.addEventListener("afterprint", () => frame.remove(), { once: true });
     printWindow.focus();
     printWindow.print();
