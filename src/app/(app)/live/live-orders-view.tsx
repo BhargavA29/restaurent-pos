@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, useTransition } from "react";
+import { BillPrintSlip, type PrintableBillOrder } from "@/components/bill-print-slip";
 import { KotPrintSlip, type KotOrder } from "@/components/kot-print-slip";
 import type { OrderAddonSnapshot } from "@/db/schema";
 import { updateOrderStatus } from "@/app/(app)/orders/actions";
@@ -37,6 +38,8 @@ export type LiveOrderRow = {
   status: OrderStatus;
   customerName: string | null;
   customerPhone: string | null;
+  subtotal: number;
+  discountTotal: number;
   total: number;
   placedAtIso: string;
   items: {
@@ -82,10 +85,12 @@ function LiveOrderCard({
   order,
   onChangeStatus,
   onReprintKot,
+  onPrintBill,
 }: {
   order: LiveOrderRow;
   onChangeStatus: (orderId: string, nextStatus: OrderStatus) => void;
   onReprintKot: (order: LiveOrderRow) => void;
+  onPrintBill: (order: LiveOrderRow) => void;
 }) {
   const readyWaHref = order.status === "ready" ? buildReadyWhatsAppUrl(order) : null;
 
@@ -154,28 +159,34 @@ function LiveOrderCard({
         ))}
       </ul>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-2">
-        <span>
-          {formatPaymentsSummary(order.payments)} ·{" "}
+      <div className="flex flex-col gap-2.5 text-xs text-ink-2">
+        <div className="flex items-center justify-between gap-2">
+          <span>{formatPaymentsSummary(order.payments)}</span>
           <strong className="font-mono text-sm font-medium text-ink">
             {formatRupees(order.total)}
           </strong>
-        </span>
-        <div className="flex items-center gap-3">
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={() => onReprintKot(order)}
-            className="inline-flex min-h-8 items-center gap-1 rounded-control px-2 text-ink-2 transition-colors hover:bg-raised hover:text-ink"
+            className="btn btn-secondary min-h-10 px-2 text-xs"
           >
-            <Printer size={13} strokeWidth={1.5} aria-hidden />
+            <Printer size={14} strokeWidth={1.5} aria-hidden />
             Reprint KOT
           </button>
-          <Link
-            href={order.billPath}
-            className="inline-flex min-h-8 items-center gap-1 rounded-control px-2 text-ink-2 transition-colors hover:bg-raised hover:text-ink"
+          <button
+            type="button"
+            onClick={() => onPrintBill(order)}
+            className="btn btn-secondary min-h-10 px-2 text-xs"
           >
-            <ReceiptText size={13} strokeWidth={1.5} aria-hidden />
-            Bill
+            <Printer size={14} strokeWidth={1.5} aria-hidden />
+            Print bill
+          </button>
+          <Link href={order.billPath} className="btn btn-secondary min-h-10 px-2 text-xs">
+            <ReceiptText size={14} strokeWidth={1.5} aria-hidden />
+            View bill
           </Link>
         </div>
       </div>
@@ -257,11 +268,17 @@ export function LiveOrdersView({
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [isRefreshing, startRefreshTransition] = useTransition();
   const [kotJob, setKotJob] = useState<{ order: KotOrder; seq: number } | null>(null);
+  const [billJob, setBillJob] = useState<{ order: PrintableBillOrder; seq: number } | null>(null);
 
   useEffect(() => {
     if (!kotJob) return;
     printSlip("kot-print-slip");
   }, [kotJob]);
+
+  useEffect(() => {
+    if (!billJob) return;
+    printSlip("bill-print-slip");
+  }, [billJob]);
 
   function handleReprintKot(order: LiveOrderRow) {
     setKotJob((prev) => ({
@@ -272,6 +289,23 @@ export function LiveOrdersView({
         customerName: order.customerName,
         placedAtIso: order.placedAtIso,
         items: order.items,
+      },
+    }));
+  }
+
+  function handlePrintBill(order: LiveOrderRow) {
+    setBillJob((prev) => ({
+      seq: (prev?.seq ?? 0) + 1,
+      order: {
+        billNo: order.billNo,
+        type: order.type,
+        customerName: order.customerName,
+        subtotal: order.subtotal,
+        discountTotal: order.discountTotal,
+        total: order.total,
+        placedAtIso: order.placedAtIso,
+        items: order.items,
+        payments: order.payments,
       },
     }));
   }
@@ -474,6 +508,7 @@ export function LiveOrdersView({
                       order={order}
                       onChangeStatus={handleChangeStatus}
                       onReprintKot={handleReprintKot}
+                      onPrintBill={handlePrintBill}
                     />
                   ))}
                 </div>
@@ -503,6 +538,7 @@ export function LiveOrdersView({
                       order={order}
                       onChangeStatus={handleChangeStatus}
                       onReprintKot={handleReprintKot}
+                      onPrintBill={handlePrintBill}
                     />
                   ))}
                 </div>
@@ -538,6 +574,7 @@ export function LiveOrdersView({
                   order={order}
                   onChangeStatus={handleChangeStatus}
                   onReprintKot={handleReprintKot}
+                  onPrintBill={handlePrintBill}
                 />
               ))}
             </div>
@@ -546,6 +583,7 @@ export function LiveOrdersView({
       )}
 
       <KotPrintSlip order={kotJob?.order ?? null} />
+      <BillPrintSlip order={billJob?.order ?? null} />
     </div>
   );
 }

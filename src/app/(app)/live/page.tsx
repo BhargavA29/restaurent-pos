@@ -32,6 +32,8 @@ export default async function LiveOrdersPage() {
       status: orders.status,
       customerName: orders.customerName,
       customerPhone: orders.customerPhone,
+      subtotal: orders.subtotal,
+      discountTotal: orders.discountTotal,
       total: orders.total,
       placedAt: orders.placedAt,
     })
@@ -117,6 +119,8 @@ export default async function LiveOrdersPage() {
     status: o.status as OrderStatus,
     customerName: o.customerName,
     customerPhone: o.customerPhone,
+    subtotal: o.subtotal,
+    discountTotal: o.discountTotal,
     total: o.total,
     placedAtIso: o.placedAt.toISOString(),
     items: itemsByOrder.get(o.id) ?? [],

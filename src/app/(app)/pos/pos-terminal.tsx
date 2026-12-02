@@ -192,6 +192,18 @@ export function PosTerminal({
     return addons.filter((a) => a.name.toLowerCase().includes(query));
   }, [activeTab, addons, query]);
 
+  const visibleCategorySections = useMemo(() => {
+    const byCat = new Map<string, PosItem[]>();
+    for (const item of visibleItems) {
+      const list = byCat.get(item.categoryId) ?? [];
+      list.push(item);
+      byCat.set(item.categoryId, list);
+    }
+    return categories
+      .map((cat) => ({ category: cat, items: byCat.get(cat.id) ?? [] }))
+      .filter((section) => section.items.length > 0);
+  }, [categories, visibleItems]);
+
   const itemById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const comboById = useMemo(() => new Map(combos.map((c) => [c.id, c])), [combos]);
   const addonById = useMemo(() => new Map(addons.map((a) => [a.id, a])), [addons]);
@@ -697,8 +709,8 @@ export function PosTerminal({
                     activeTab === "all" && !query ? "border-t border-hairline pt-4" : ""
                   }`}
                 >
-                  {visibleCombos.length > 0 || visibleItems.length > 0 ? (
-                    <section aria-label="Fries menu" className="flex flex-col gap-3">
+                  {visibleCombos.length > 0 ? (
+                    <section aria-label="Combos menu" className="flex flex-col gap-3">
                       <div className="flex items-baseline justify-between gap-2">
                         <h2 className="flex items-center gap-2 text-sm font-medium text-ink-2">
                           <Flame
@@ -707,10 +719,10 @@ export function PosTerminal({
                             className="text-accent-text"
                             aria-hidden
                           />
-                          Menu — Fries
+                          Combos
                         </h2>
                         <span className="font-mono text-xs text-ink-3">
-                          {visibleCombos.length + visibleItems.length}
+                          {visibleCombos.length}
                         </span>
                       </div>
 
@@ -758,8 +770,33 @@ export function PosTerminal({
                             </button>
                           );
                         })}
+                      </div>
+                    </section>
+                  ) : null}
 
-                        {visibleItems.map((item) => {
+                  {visibleCategorySections.map(({ category, items: sectionItems }) => (
+                    <section
+                      key={category.id}
+                      aria-label={`${category.name} menu`}
+                      className="flex flex-col gap-3"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h2 className="flex items-center gap-2 text-sm font-medium text-ink-2">
+                          <Flame
+                            size={15}
+                            strokeWidth={1.75}
+                            className="text-accent-text"
+                            aria-hidden
+                          />
+                          {category.name}
+                        </h2>
+                        <span className="font-mono text-xs text-ink-3">
+                          {sectionItems.length}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        {sectionItems.map((item) => {
                           const countInCart = qtyBySource.get(item.id) ?? 0;
                           const prices =
                             item.variants.length > 0
@@ -849,7 +886,7 @@ export function PosTerminal({
                         })}
                       </div>
                     </section>
-                  ) : null}
+                  ))}
 
                   {visibleDips.length > 0 ? (
                     <section aria-label="Dips menu" className="flex flex-col gap-3">
