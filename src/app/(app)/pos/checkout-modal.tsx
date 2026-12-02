@@ -663,6 +663,10 @@ export function KotPrintSlip({ order }: { order: CompletedOrder | null }) {
           </li>
         ))}
       </ul>
+      <div className="break-inside-avoid">
+        <div aria-hidden="true" className="h-[20mm]" />
+        <p className="text-center text-xs">Eat. Fry. Repeat</p>
+      </div>
     </div>
   );
 }
