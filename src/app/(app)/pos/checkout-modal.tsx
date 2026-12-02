@@ -633,14 +633,21 @@ export function KotPrintSlip({ order }: { order: CompletedOrder | null }) {
 
   return (
     <div id="kot-print-slip" className="hidden text-xs text-black print:block">
-      <p className="mb-2 font-mono text-sm font-bold">
-        Order #{order.queuedOffline ? `OFF-${order.billNo}` : order.billNo}
-      </p>
-      {order.customerName.trim() ? (
-        <p className="mb-2 font-mono text-sm font-bold [overflow-wrap:anywhere]">
-          Customer: {order.customerName}
+      <div className="text-center">
+        <p className="text-lg font-bold">{CAFE_NAME}</p>
+        <p className="font-mono">{CAFE_INSTAGRAM}</p>
+        <p className="mt-2">Kitchen order ticket</p>
+        <p className="font-mono text-xl font-bold">
+          {order.queuedOffline ? `#OFF-${order.billNo}` : `#${order.billNo}`}
         </p>
-      ) : null}
+        <p className="mt-4">{ORDER_TYPE_LABEL[order.type]}</p>
+        <p className="font-mono">{formatIstDateTime(order.placedAtIso)}</p>
+        {order.customerName.trim() ? (
+          <p className="mt-1">Customer: {order.customerName}</p>
+        ) : null}
+      </div>
+
+      <div className="my-4 border-t border-dashed border-black" />
       <ul className="flex flex-col gap-2.5 font-mono text-xs">
         {order.items.map((item) => (
           <li key={item.key}>

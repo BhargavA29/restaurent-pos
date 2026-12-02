@@ -384,4 +384,8 @@ dialog[open] {
   #kot-print-slip > ul > li + li {
     margin-block-start: 0.625rem;
   }
+
+  #kot-print-slip > ul > li:last-child {
+    padding-block-end: 30mm;
+  }
 }
