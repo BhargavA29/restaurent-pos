@@ -4,10 +4,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  ExternalLink,
   Plus,
+  ReceiptText,
   Trash2,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState, useTransition } from "react";
 import { type OrderType } from "@/lib/cart";
@@ -657,16 +658,14 @@ export function DashboardView({
                     <span className="font-mono text-sm font-medium text-ink">
                       {formatRupees(bill.total)}
                     </span>
-                    <a
+                    <Link
                       href={bill.billPath}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       aria-label={`Open bill #${bill.billNo}`}
                       className="btn btn-secondary min-h-10 px-2.5 text-xs"
                     >
-                      <ExternalLink size={14} strokeWidth={1.5} aria-hidden />
+                      <ReceiptText size={14} strokeWidth={1.5} aria-hidden />
                       Bill
-                    </a>
+                    </Link>
                   </div>
                 </li>
               ))}

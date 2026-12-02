@@ -515,6 +515,8 @@ export function MenuManager(initial: MenuSnapshot) {
                                     </span>
                                   ))}
                                 </span>
+                              ) : item.price === 0 ? (
+                                <span className="text-ink-2">Custom ₹</span>
                               ) : (
                                 formatRupees(item.price)
                               )}

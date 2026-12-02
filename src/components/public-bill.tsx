@@ -1,7 +1,9 @@
 import { Download } from "lucide-react";
 import type { Metadata } from "next";
+import { BillBackButton } from "@/app/bill/[id]/back-button";
 import { PrintButton } from "@/app/bill/[id]/print-button";
 import { BrandLogo } from "@/components/brand-logo";
+import { getOptionalOwner } from "@/lib/auth";
 import type { LoadedSignedBill } from "@/lib/bill-share";
 import { CAFE_INSTAGRAM, CAFE_NAME, CAFE_TAGLINE } from "@/lib/brand";
 import {
@@ -47,25 +49,30 @@ export function buildPublicBillMetadata(loaded: LoadedSignedBill): Metadata {
   };
 }
 
-export function PublicBillView({ loaded }: { loaded: LoadedSignedBill }) {
+export async function PublicBillView({ loaded }: { loaded: LoadedSignedBill }) {
+  const isOwner = Boolean(await getOptionalOwner());
+
   if (loaded.status !== "ok") {
     return (
       <main className="grid min-h-dvh place-items-center p-6">
-        <div className="w-full max-w-md rounded-card border border-hairline bg-card p-6 md:p-8">
-          <div className="mb-6 flex items-center gap-3">
-            <BrandLogo size={38} />
-            <div className="leading-tight">
-              <span className="block text-base font-medium tracking-tight">
-                {CAFE_NAME}
-              </span>
-              <span className="block font-mono text-xs text-ink-3">{CAFE_INSTAGRAM}</span>
+        <div className="flex w-full max-w-md flex-col gap-3">
+          {isOwner ? <BillBackButton /> : null}
+          <div className="rounded-card border border-hairline bg-card p-6 md:p-8">
+            <div className="mb-6 flex items-center gap-3">
+              <BrandLogo size={38} />
+              <div className="leading-tight">
+                <span className="block text-base font-medium tracking-tight">
+                  {CAFE_NAME}
+                </span>
+                <span className="block font-mono text-xs text-ink-3">{CAFE_INSTAGRAM}</span>
+              </div>
             </div>
-          </div>
 
-          <h1 className="text-xl font-medium">Bill not found</h1>
-          <p className="mt-2 text-sm text-ink-2">
-            This digital bill link is invalid or could not be found.
-          </p>
+            <h1 className="text-xl font-medium">Bill not found</h1>
+            <p className="mt-2 text-sm text-ink-2">
+              This digital bill link is invalid or could not be found.
+            </p>
+          </div>
         </div>
       </main>
     );
@@ -76,8 +83,9 @@ export function PublicBillView({ loaded }: { loaded: LoadedSignedBill }) {
   const downloadHref = `/api/bill-image/${order.id}?s=${sigParam}&download=1`;
 
   return (
-    <main className="min-h-dvh px-4 py-8 print:min-h-0 print:p-0 md:py-12">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-5 print:max-w-none print:gap-0">
+    <main className="min-h-dvh px-4 py-6 print:min-h-0 print:p-0 md:py-12">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-4 print:max-w-none print:gap-0">
+        {isOwner ? <BillBackButton /> : null}
         <div
           id="bill-print-slip"
           className="rounded-card border border-hairline bg-card p-6 print:rounded-none print:border-0 print:p-0"

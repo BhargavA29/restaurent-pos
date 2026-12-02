@@ -47,6 +47,10 @@ const SAMPLE_CATEGORIES: SampleCategory[] = [
       { name: "Spicy Dirty Fries", price: 149, addons: ALL_DIPS },
     ],
   },
+  {
+    name: "Desserts",
+    items: [{ name: "Ice Cream", price: 0 }],
+  },
 ];
 
 const SAMPLE_COMBOS: {

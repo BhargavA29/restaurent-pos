@@ -4,13 +4,15 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   MessageCircle,
+  Printer,
+  ReceiptText,
   Search,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { KotPrintSlip, type KotOrder } from "@/components/kot-print-slip";
 import type { OrderType } from "@/lib/cart";
 import {
   formatIstDateTime,
@@ -19,6 +21,7 @@ import {
   ORDER_STATUS_LABEL,
   ORDER_TYPE_LABEL,
 } from "@/lib/format";
+import { printSlip } from "@/lib/print-slip";
 import type { OrderStatus, PaymentMode } from "@/lib/validators";
 import { updateOrderStatus } from "./actions";
 import { OrdersTableRowsSkeleton } from "./orders-skeleton";
@@ -111,6 +114,25 @@ export function OrdersView({
     delivered: data.deliveredCount,
   });
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [kotJob, setKotJob] = useState<{ order: KotOrder; seq: number } | null>(null);
+
+  useEffect(() => {
+    if (!kotJob) return;
+    printSlip("kot-print-slip");
+  }, [kotJob]);
+
+  function handleReprintKot(order: OrderTableRow) {
+    setKotJob((prev) => ({
+      seq: (prev?.seq ?? 0) + 1,
+      order: {
+        billNo: order.billNo,
+        type: order.type,
+        customerName: order.customerName,
+        placedAtIso: order.placedAtIso,
+        items: order.items,
+      },
+    }));
+  }
 
   const { filters, totalCount, totalRevenue, currentPage, totalPages, pageSize } = data;
   const startIdx = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
@@ -560,7 +582,7 @@ export function OrdersView({
                     Status
                   </th>
                   <th scope="col" className="px-4 py-2.5 text-right font-medium">
-                    Bill
+                    Actions
                   </th>
                 </tr>
               </thead>
@@ -641,16 +663,25 @@ export function OrdersView({
                         </select>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right">
-                        <a
-                          href={order.billPath}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Open bill #${order.billNo}`}
-                          className="btn btn-secondary min-h-9 px-2.5 text-xs"
-                        >
-                          <ExternalLink size={13} strokeWidth={1.5} aria-hidden />
-                          Bill
-                        </a>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleReprintKot(order)}
+                            aria-label={`Reprint KOT for bill #${order.billNo}`}
+                            className="btn btn-secondary min-h-9 px-2.5 text-xs"
+                          >
+                            <Printer size={13} strokeWidth={1.5} aria-hidden />
+                            KOT
+                          </button>
+                          <Link
+                            href={order.billPath}
+                            aria-label={`Open bill #${order.billNo}`}
+                            className="btn btn-secondary min-h-9 px-2.5 text-xs"
+                          >
+                            <ReceiptText size={13} strokeWidth={1.5} aria-hidden />
+                            Bill
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -746,6 +777,7 @@ export function OrdersView({
           </nav>
         </div>
       </section>
+      <KotPrintSlip order={kotJob?.order ?? null} />
     </div>
   );
 }

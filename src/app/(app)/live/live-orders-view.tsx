@@ -4,15 +4,17 @@ import {
   Check,
   CheckCircle2,
   ChefHat,
-  ExternalLink,
   MessageCircle,
   PackageCheck,
+  Printer,
+  ReceiptText,
   RefreshCw,
   Search,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useState, useTransition } from "react";
+import { KotPrintSlip, type KotOrder } from "@/components/kot-print-slip";
 import type { OrderAddonSnapshot } from "@/db/schema";
 import { updateOrderStatus } from "@/app/(app)/orders/actions";
 import { type OrderType } from "@/lib/cart";
@@ -23,6 +25,7 @@ import {
   ORDER_STATUS_LABEL,
   ORDER_TYPE_LABEL,
 } from "@/lib/format";
+import { printSlip } from "@/lib/print-slip";
 import type { OrderStatus, PaymentMode } from "@/lib/validators";
 import { LiveOrdersGridSkeleton } from "./loading";
 
@@ -78,9 +81,11 @@ function buildReadyWhatsAppUrl(order: LiveOrderRow): string | null {
 function LiveOrderCard({
   order,
   onChangeStatus,
+  onReprintKot,
 }: {
   order: LiveOrderRow;
   onChangeStatus: (orderId: string, nextStatus: OrderStatus) => void;
+  onReprintKot: (order: LiveOrderRow) => void;
 }) {
   const readyWaHref = order.status === "ready" ? buildReadyWhatsAppUrl(order) : null;
 
@@ -156,15 +161,23 @@ function LiveOrderCard({
             {formatRupees(order.total)}
           </strong>
         </span>
-        <a
-          href={order.billPath}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-ink-2 hover:text-ink hover:underline"
-        >
-          Bill
-          <ExternalLink size={12} strokeWidth={1.5} aria-hidden />
-        </a>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onReprintKot(order)}
+            className="inline-flex min-h-8 items-center gap-1 rounded-control px-2 text-ink-2 transition-colors hover:bg-raised hover:text-ink"
+          >
+            <Printer size={13} strokeWidth={1.5} aria-hidden />
+            Reprint KOT
+          </button>
+          <Link
+            href={order.billPath}
+            className="inline-flex min-h-8 items-center gap-1 rounded-control px-2 text-ink-2 transition-colors hover:bg-raised hover:text-ink"
+          >
+            <ReceiptText size={13} strokeWidth={1.5} aria-hidden />
+            Bill
+          </Link>
+        </div>
       </div>
 
       {readyWaHref ? (
@@ -243,6 +256,25 @@ export function LiveOrdersView({
   const [search, setSearch] = useState("");
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [isRefreshing, startRefreshTransition] = useTransition();
+  const [kotJob, setKotJob] = useState<{ order: KotOrder; seq: number } | null>(null);
+
+  useEffect(() => {
+    if (!kotJob) return;
+    printSlip("kot-print-slip");
+  }, [kotJob]);
+
+  function handleReprintKot(order: LiveOrderRow) {
+    setKotJob((prev) => ({
+      seq: (prev?.seq ?? 0) + 1,
+      order: {
+        billNo: order.billNo,
+        type: order.type,
+        customerName: order.customerName,
+        placedAtIso: order.placedAtIso,
+        items: order.items,
+      },
+    }));
+  }
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -441,6 +473,7 @@ export function LiveOrdersView({
                       key={order.id}
                       order={order}
                       onChangeStatus={handleChangeStatus}
+                      onReprintKot={handleReprintKot}
                     />
                   ))}
                 </div>
@@ -469,6 +502,7 @@ export function LiveOrdersView({
                       key={order.id}
                       order={order}
                       onChangeStatus={handleChangeStatus}
+                      onReprintKot={handleReprintKot}
                     />
                   ))}
                 </div>
@@ -503,12 +537,15 @@ export function LiveOrdersView({
                   key={order.id}
                   order={order}
                   onChangeStatus={handleChangeStatus}
+                  onReprintKot={handleReprintKot}
                 />
               ))}
             </div>
           );
         })()
       )}
+
+      <KotPrintSlip order={kotJob?.order ?? null} />
     </div>
   );
 }

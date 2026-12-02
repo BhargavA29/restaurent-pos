@@ -22,7 +22,12 @@ import {
 } from "@/lib/offline-outbox";
 import { customerInfoSchema } from "@/lib/validators";
 import { CheckoutModal, KotPrintSlip, type CompletedOrder } from "./checkout-modal";
-import { CustomizeItemModal, type PosAddon, type PosItem } from "./customize-modal";
+import {
+  CustomizeItemModal,
+  isCustomPriceItem,
+  type PosAddon,
+  type PosItem,
+} from "./customize-modal";
 import { OrderTicket } from "./order-ticket";
 
 export type PosCategory = {
@@ -190,6 +195,10 @@ export function PosTerminal({
   const itemById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const comboById = useMemo(() => new Map(combos.map((c) => [c.id, c])), [combos]);
   const addonById = useMemo(() => new Map(addons.map((a) => [a.id, a])), [addons]);
+  const categoryNameById = useMemo(
+    () => new Map(categories.map((c) => [c.id, c.name])),
+    [categories],
+  );
 
   function addLine(incoming: Omit<CartLine, "discount" | "complimentary">) {
     setLines((prev) => {
@@ -203,7 +212,7 @@ export function PosTerminal({
 
   function handleItemTap(item: PosItem) {
     if (item.soldOut) return;
-    if (item.variants.length > 0) {
+    if (item.variants.length > 0 || isCustomPriceItem(item)) {
       setCustomizing(item);
       return;
     }
@@ -235,6 +244,13 @@ export function PosTerminal({
   }
 
   function handlePopularTap(shortcut: PopularShortcut) {
+    if (shortcut.kind === "item") {
+      const item = itemById.get(shortcut.sourceId);
+      if (item && isCustomPriceItem(item)) {
+        setCustomizing(item);
+        return;
+      }
+    }
     addLine({
       key: buildCartKey(shortcut.kind, shortcut.sourceId, shortcut.variantId, []),
       kind: shortcut.kind,
@@ -655,10 +671,10 @@ export function PosTerminal({
 
                             <div className="flex w-full items-center justify-between gap-2">
                               <span className="font-mono text-xs font-medium text-ink">
-                                {formatRupees(shortcut.price)}
+                                {shortcut.price === 0 ? "Custom ₹" : formatRupees(shortcut.price)}
                               </span>
                               <span className="text-xs font-medium text-accent-text">
-                                + Add
+                                {shortcut.price === 0 ? "Set price" : "+ Add"}
                               </span>
                             </div>
                           </button>
@@ -753,6 +769,8 @@ export function PosTerminal({
                           const hasMultiplePrices = new Set(prices).size > 1;
                           const hasVariants = item.variants.length > 0;
                           const hasDips = item.addons.length > 0;
+                          const isCustomPrice = isCustomPriceItem(item);
+                          const categoryLabel = categoryNameById.get(item.categoryId) ?? "Menu";
 
                           return (
                             <div
@@ -770,7 +788,7 @@ export function PosTerminal({
                                 <div className="flex w-full items-center justify-between gap-2">
                                   <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-text">
                                     <Flame size={11} strokeWidth={1.75} aria-hidden />
-                                    Fries
+                                    {categoryLabel}
                                   </span>
                                   {countInCart > 0 ? (
                                     <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 font-mono text-xs font-medium text-white">
@@ -795,6 +813,10 @@ export function PosTerminal({
                                     <span className="text-xs font-medium text-negative">
                                       Sold out
                                     </span>
+                                  ) : isCustomPrice ? (
+                                    <span className="font-mono text-sm font-medium text-ink-2">
+                                      Custom ₹
+                                    </span>
                                   ) : (
                                     <span className="font-mono text-sm font-medium text-ink">
                                       {formatRupees(minPrice)}
@@ -803,7 +825,11 @@ export function PosTerminal({
                                   )}
                                 </button>
 
-                                {!item.soldOut && hasVariants ? (
+                                {!item.soldOut && isCustomPrice ? (
+                                  <span className="text-xs font-medium text-accent-text">
+                                    Set price
+                                  </span>
+                                ) : !item.soldOut && hasVariants ? (
                                   <span className="text-xs text-ink-3">
                                     {item.variants.length} sizes
                                   </span>

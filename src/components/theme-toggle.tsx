@@ -60,15 +60,15 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       className={
         compact
           ? "inline-flex min-h-11 items-center justify-center rounded-control px-2.5 text-ink-3 transition-colors hover:bg-raised hover:text-ink"
-          : "flex min-h-9 w-full items-center gap-2.5 rounded-control px-3 text-sm text-ink-3 transition-colors hover:bg-raised hover:text-ink"
+          : "flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-sm text-ink-2 transition-colors hover:bg-raised hover:text-ink md:min-h-9 md:gap-2.5 md:text-ink-3"
       }
     >
-      <span className="theme-only-dark items-center gap-2.5">
-        <Sun size={compact ? 16 : 18} strokeWidth={1.5} aria-hidden />
+      <span className="theme-only-dark items-center gap-3 md:gap-2.5">
+        <Sun size={compact ? 16 : 18} strokeWidth={1.5} aria-hidden className="shrink-0" />
         <span className={compact ? "sr-only" : undefined}>Light mode</span>
       </span>
-      <span className="theme-only-light items-center gap-2.5">
-        <Moon size={compact ? 16 : 18} strokeWidth={1.5} aria-hidden />
+      <span className="theme-only-light items-center gap-3 md:gap-2.5">
+        <Moon size={compact ? 16 : 18} strokeWidth={1.5} aria-hidden className="shrink-0" />
         <span className={compact ? "sr-only" : undefined}>Dark mode</span>
       </span>
     </button>

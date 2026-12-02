@@ -5,6 +5,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgEnum,
   pgTable,
   primaryKey,
@@ -181,6 +182,26 @@ export const expenses = pgTable(
   },
   (t) => [index("expenses_spent_on_idx").on(t.spentOn, t.createdAt)],
 );
+
+// Kitchen stock (fries packets, oil, spices, sauces...). Adjusted by hand only;
+// sales never touch these numbers.
+export const inventoryItems = pgTable("inventory_items", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  group: text("stock_group").notNull().default("other"),
+  // Unit the quantity is counted in, e.g. "packets", "litres", "kg".
+  unit: text("unit").notNull(),
+  quantity: numeric("quantity", { precision: 10, scale: 2, mode: "number" })
+    .notNull()
+    .default(0),
+  // How much one tap of − / + changes the quantity.
+  step: numeric("step", { precision: 10, scale: 2, mode: "number" }).notNull().default(1),
+  // At or below this the item is flagged as running low.
+  lowAt: numeric("low_at", { precision: 10, scale: 2, mode: "number" }).notNull().default(0),
+  // A comfortably full shelf. Sets the slider's range.
+  fullAt: numeric("full_at", { precision: 10, scale: 2, mode: "number" }).notNull().default(10),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const customers = pgTable(
   "customers",

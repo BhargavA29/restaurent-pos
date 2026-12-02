@@ -12,7 +12,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { getDb } from "@/db";
-import { orderItems, orders, payments } from "@/db/schema";
+import { orderItems, orders, payments, type OrderAddonSnapshot } from "@/db/schema";
 import { buildShortBillPath } from "@/lib/bill-share";
 import type { OrderType } from "@/lib/cart";
 import {
@@ -54,6 +54,13 @@ export type OrderTableRow = {
   placedAtIso: string;
   itemsSummary: string;
   itemCount: number;
+  items: {
+    id: string;
+    name: string;
+    variantName: string | null;
+    qty: number;
+    addons: OrderAddonSnapshot[];
+  }[];
   payments: { mode: PaymentMode; amount: number }[];
 };
 
@@ -248,10 +255,12 @@ export async function queryOrdersPage(
       : await Promise.all([
           db
             .select({
+              id: orderItems.id,
               orderId: orderItems.orderId,
               name: orderItems.name,
               variantName: orderItems.variantName,
               qty: orderItems.qty,
+              addons: orderItems.addons,
             })
             .from(orderItems)
             .where(inArray(orderItems.orderId, orderIds)),
@@ -267,14 +276,31 @@ export async function queryOrdersPage(
 
   const itemsByOrder = new Map<
     string,
-    { parts: string[]; count: number }
+    {
+      parts: string[];
+      count: number;
+      rows: {
+        id: string;
+        name: string;
+        variantName: string | null;
+        qty: number;
+        addons: OrderAddonSnapshot[];
+      }[];
+    }
   >();
   for (const row of itemRows) {
-    const entry = itemsByOrder.get(row.orderId) ?? { parts: [], count: 0 };
+    const entry = itemsByOrder.get(row.orderId) ?? { parts: [], count: 0, rows: [] };
     entry.parts.push(
       `${row.qty}× ${row.name}${row.variantName ? ` (${row.variantName})` : ""}`,
     );
     entry.count += row.qty;
+    entry.rows.push({
+      id: row.id,
+      name: row.name,
+      variantName: row.variantName,
+      qty: row.qty,
+      addons: row.addons,
+    });
     itemsByOrder.set(row.orderId, entry);
   }
 
@@ -307,6 +333,7 @@ export async function queryOrdersPage(
       placedAtIso: o.placedAt.toISOString(),
       itemsSummary: summary || "Order items",
       itemCount: itemInfo?.count ?? 0,
+      items: itemInfo?.rows ?? [],
       payments: paymentsByOrder.get(o.id) ?? [],
     };
   });

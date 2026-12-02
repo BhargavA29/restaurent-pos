@@ -1,6 +1,7 @@
 import { LogOut } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { BrandLogo } from "@/components/brand-logo";
+import { MobileNavDrawer } from "@/components/mobile-nav-drawer";
 import { Nav } from "@/components/nav";
 import { OfflineSyncBar } from "@/components/offline-sync-bar";
 import { PwaInstallButton } from "@/components/pwa-install-button";
@@ -44,28 +45,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="flex items-center justify-between border-b border-hairline bg-sidebar px-4 py-2.5 md:hidden">
-          <div className="flex items-center gap-2.5">
-            <BrandLogo size={34} />
-            <div className="flex items-baseline gap-2">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-hairline bg-sidebar px-4 py-2 md:hidden">
+          <div className="flex min-w-0 items-center gap-3">
+            <BrandLogo size={32} />
+            <div className="flex min-w-0 items-baseline gap-2">
               <span className="text-base font-medium tracking-tight">{CAFE_NAME}</span>
-              <span className="font-mono text-xs text-ink-3">{CAFE_INSTAGRAM}</span>
+              <span className="truncate font-mono text-xs text-ink-3">{CAFE_INSTAGRAM}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
-            <PwaInstallButton compact />
-            <ThemeToggle compact />
-            <form action={logout}>
-              <button
-                type="submit"
-                className="flex min-h-11 items-center gap-2 rounded-control px-3 text-sm text-ink-2 transition-colors hover:bg-raised hover:text-ink"
-              >
-                <LogOut size={16} strokeWidth={1.5} aria-hidden />
-                Sign out
-              </button>
-            </form>
-          </div>
+          <MobileNavDrawer ownerName={owner.name} />
         </header>
 
         <main className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-6 md:px-8 md:pb-10 md:pt-8">
