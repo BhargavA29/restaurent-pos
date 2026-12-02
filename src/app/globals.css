@@ -324,6 +324,8 @@ dialog[open] {
     margin: 4mm;
   }
 
+  html:has(#bill-print-slip),
+  body:has(#bill-print-slip),
   html:has(#kot-print-slip),
   body:has(#kot-print-slip),
   body:has(#kot-print-slip) > div {
@@ -352,13 +354,17 @@ dialog[open] {
     max-width: none !important;
   }
 
+  #bill-print-slip,
   #kot-print-slip {
     display: block !important;
     position: static !important;
-    width: 72mm;
+    inline-size: 100%;
+    max-inline-size: 50mm;
     margin: 0;
     padding: 0;
     background: #ffffff !important;
     color: #000000 !important;
+    overflow-wrap: anywhere;
+    print-color-adjust: economy;
   }
 }

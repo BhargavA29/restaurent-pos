@@ -17,6 +17,7 @@ import {
   ORDER_TYPE_LABEL,
 } from "@/lib/format";
 import { enqueueOfflineOrder } from "@/lib/offline-outbox";
+import { printSlip } from "@/lib/print-slip";
 import {
   normalizePhoneInput,
   optionalPhoneSchema,
@@ -571,7 +572,7 @@ function ReceiptStage({
       <div className="grid grid-cols-2 gap-2 border-t border-hairline pt-4">
         <button
           type="button"
-          onClick={() => window.print()}
+          onClick={() => printSlip("kot-print-slip")}
           className="btn btn-secondary text-sm"
         >
           <Printer size={16} strokeWidth={1.5} aria-hidden />
@@ -631,28 +632,29 @@ export function KotPrintSlip({ order }: { order: CompletedOrder | null }) {
   if (!order) return null;
 
   return (
-    <div id="kot-print-slip" className="hidden font-mono text-xs text-black print:block">
-      <div className="border-b border-dashed border-black pb-2">
-        <p className="text-sm font-bold">{CAFE_NAME} — KOT</p>
-        <p className="mt-1 text-lg font-bold">
-          BILL {order.queuedOffline ? `#OFF-${order.billNo}` : `#${order.billNo}`}
+    <div id="kot-print-slip" className="hidden text-xs text-black print:block">
+      <div className="text-center">
+        <p className="text-lg font-bold">{CAFE_NAME}</p>
+        <p className="font-mono">{CAFE_INSTAGRAM}</p>
+        <p className="mt-2">Kitchen order ticket</p>
+        <p className="font-mono text-xl font-bold">
+          {order.queuedOffline ? `#OFF-${order.billNo}` : `#${order.billNo}`}
         </p>
-        <p className="mt-0.5 font-bold uppercase">
-          {order.type === "takeaway" ? "TAKEAWAY" : "SELF-PICKUP"}
-        </p>
-        <p>{formatIstDateTime(order.placedAtIso)}</p>
-        {order.customerName ? <p>Customer: {order.customerName}</p> : null}
+        <p className="mt-4">{ORDER_TYPE_LABEL[order.type]}</p>
+        <p className="font-mono">{formatIstDateTime(order.placedAtIso)}</p>
+        {order.customerName ? <p className="mt-1">Customer: {order.customerName}</p> : null}
       </div>
 
-      <ul className="flex flex-col gap-1.5 py-2">
+      <div className="my-4 border-t border-dashed border-black" />
+      <ul className="flex flex-col gap-2.5 font-mono text-xs">
         {order.items.map((item) => (
           <li key={item.key}>
-            <p className="text-sm font-bold">
-              {item.qty} x {item.name}
+            <p className="text-sm [overflow-wrap:anywhere]">
+              {item.qty}x {item.name}
               {item.variantName ? ` (${item.variantName})` : ""}
             </p>
             {item.addons.map((addon) => (
-              <p key={addon.id} className="ps-3">
+              <p key={addon.id} className="mt-0.5 ps-4 [overflow-wrap:anywhere]">
                 + {addon.name}
               </p>
             ))}

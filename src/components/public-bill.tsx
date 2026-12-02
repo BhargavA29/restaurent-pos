@@ -76,35 +76,44 @@ export function PublicBillView({ loaded }: { loaded: LoadedSignedBill }) {
   const downloadHref = `/api/bill-image/${order.id}?s=${sigParam}&download=1`;
 
   return (
-    <main className="min-h-dvh px-4 py-8 md:py-12">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-5">
-        <div className="rounded-card border border-hairline bg-card p-6 print:border-0 print:p-0">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <BrandLogo size={38} />
+    <main className="min-h-dvh px-4 py-8 print:min-h-0 print:p-0 md:py-12">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-5 print:max-w-none print:gap-0">
+        <div
+          id="bill-print-slip"
+          className="rounded-card border border-hairline bg-card p-6 print:rounded-none print:border-0 print:p-0"
+        >
+          <div className="flex items-start justify-between gap-4 print:block print:text-center">
+            <div className="flex items-center gap-3 print:block">
+              <span className="print:hidden">
+                <BrandLogo size={38} />
+              </span>
               <div className="leading-tight">
-                <span className="block text-base font-medium tracking-tight">
+                <span className="block text-base font-medium tracking-tight print:text-lg print:font-bold">
                   {CAFE_NAME}
                 </span>
-                <span className="block font-mono text-xs text-ink-3">
+                <span className="block font-mono text-xs text-ink-3 print:text-black">
                   {CAFE_INSTAGRAM}
                 </span>
               </div>
             </div>
 
-            <div className="text-right">
-              <span className="block text-xs text-ink-3">Bill number</span>
-              <span className="font-mono text-2xl font-medium">#{order.billNo}</span>
+            <div className="text-right print:mt-2 print:text-center">
+              <span className="block text-xs text-ink-3 print:text-black">Bill number</span>
+              <span className="font-mono text-2xl font-medium print:text-xl print:font-bold">
+                #{order.billNo}
+              </span>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap justify-between gap-2 text-xs text-ink-2">
+          <div className="mt-4 flex flex-wrap justify-between gap-2 text-xs text-ink-2 print:flex-col print:items-center print:gap-0 print:text-black">
             <span>{ORDER_TYPE_LABEL[order.type]}</span>
             <span className="font-mono">{formatIstDateTime(order.placedAt)}</span>
           </div>
 
           {order.customerName ? (
-            <p className="mt-1 text-xs text-ink-2">Customer: {order.customerName}</p>
+            <p className="mt-1 text-xs text-ink-2 print:text-center print:text-black">
+              Customer: {order.customerName}
+            </p>
           ) : null}
 
           <div className="my-4 border-t border-dashed border-hairline-strong" />
@@ -113,7 +122,7 @@ export function PublicBillView({ loaded }: { loaded: LoadedSignedBill }) {
             {items.map((item) => (
               <li key={item.id}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
                     {item.qty}x {item.name}
                     {item.variantName ? ` (${item.variantName})` : ""}
                   </span>
@@ -122,14 +131,19 @@ export function PublicBillView({ loaded }: { loaded: LoadedSignedBill }) {
                   </span>
                 </div>
                 {item.addons.map((addon, idx) => (
-                  <div key={`${item.id}-addon-${idx}`} className="mt-0.5 ps-4 text-ink-3">
+                  <div
+                    key={`${item.id}-addon-${idx}`}
+                    className="mt-0.5 ps-4 text-ink-3 [overflow-wrap:anywhere] print:text-black"
+                  >
                     + {addon.name}
                   </div>
                 ))}
                 {item.complimentary ? (
-                  <div className="mt-0.5 ps-4 text-ink-3">On the house</div>
+                  <div className="mt-0.5 ps-4 text-ink-3 print:text-black">
+                    On the house
+                  </div>
                 ) : item.discount > 0 ? (
-                  <div className="mt-0.5 ps-4 text-ink-3">
+                  <div className="mt-0.5 ps-4 text-ink-3 print:text-black">
                     Discount -{formatRupees(item.discount)}
                   </div>
                 ) : null}
@@ -142,11 +156,11 @@ export function PublicBillView({ loaded }: { loaded: LoadedSignedBill }) {
           <div className="flex flex-col gap-1.5 font-mono text-xs">
             {order.discountTotal > 0 ? (
               <>
-                <div className="flex justify-between text-ink-2">
+                <div className="flex justify-between text-ink-2 print:text-black">
                   <span>Subtotal</span>
                   <span>{formatRupees(order.subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-ink-2">
+                <div className="flex justify-between text-ink-2 print:text-black">
                   <span>Discounts</span>
                   <span>-{formatRupees(order.discountTotal)}</span>
                 </div>
@@ -156,12 +170,14 @@ export function PublicBillView({ loaded }: { loaded: LoadedSignedBill }) {
               <span>Total</span>
               <span className="font-mono text-xl">{formatRupees(order.total)}</span>
             </div>
-            <p className="mt-1 text-ink-2">
+            <p className="mt-1 text-ink-2 print:text-black">
               Paid via {formatPaymentsSummary(payments)}
             </p>
           </div>
 
-          <p className="mt-5 text-center text-xs text-ink-3">{CAFE_TAGLINE}</p>
+          <p className="mt-5 text-center text-xs text-ink-3 print:text-black">
+            {CAFE_TAGLINE}
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2 print:hidden">
