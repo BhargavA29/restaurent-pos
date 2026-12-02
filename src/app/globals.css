@@ -386,6 +386,6 @@ dialog[open] {
   }
 
   #kot-print-slip > ul > li:last-child {
-    padding-block-end: 30mm;
+    padding-block-end: 50mm;
   }
 }
